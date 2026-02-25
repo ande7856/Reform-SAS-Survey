@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reform Bio — Farmer & Ag Partner Feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --border: #d6e8d2;
+    --text: #004D38;
+    --heading: #214618;
+    --accent: #7BD96E;
+    --accent-dark: #214618;
+    --muted: #4a7a60;
+    --error: #b84040;
+    --radius: 6px;
+    --transition: 0.2s ease;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 16px 80px;
+  }
+
+  .survey-wrapper { width: 100%; max-width: 620px; }
+
+  .progress-bar-track {
+    height: 2px;
+    background: var(--border);
+    margin-bottom: 44px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .screen { display: none; animation: fadeUp 0.3s ease forwards; }
+  .screen.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  h1, .q-text {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    color: var(--heading);
+    line-height: 1.25;
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .underline-accent {
+    display: inline;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 3px;
+    padding-bottom: 3px;
+  }
+
+  .q-text {
+    font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+    margin-bottom: 22px;
+    letter-spacing: -0.01em;
+  }
+
+  .q-text .highlight {
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 2px;
+    padding-bottom: 2px;
+  }
+
+  .q-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    opacity: 0.5;
+    margin-bottom: 10px;
+  }
+
+  .q-sub {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--muted);
+    margin-top: -16px;
+    margin-bottom: 20px;
+  }
+
+  p, .welcome-body {
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+
+  .welcome-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--heading);
+    border: 1.5px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 22px;
+  }
+
+  .welcome-meta {
+    display: flex;
+    gap: 24px;
+    margin: 18px 0 26px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--muted);
+  }
+  .meta-line {
+    width: 20px; height: 2px;
+    background: var(--accent);
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 9px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition);
+    user-select: none;
+    background: var(--surface);
+  }
+  .option:hover { border-color: var(--accent); background: #f4fdf2; }
+  .option.selected { border-color: var(--accent-dark); background: #f0fbed; }
+
+  .option-indicator {
+    width: 17px; height: 17px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+  }
+  .option.selected .option-indicator { border-color: var(--accent-dark); background: var(--accent-dark); }
+  .option-indicator::after {
+    content: '';
+    width: 5px; height: 5px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .option.selected .option-indicator::after { opacity: 1; }
+
+  .option.checkbox .option-indicator { border-radius: 3px; }
+  .option.checkbox.selected .option-indicator::after {
+    width: 9px; height: 7px;
+    border-radius: 0;
+    background: none;
+    border-left: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: rotate(-45deg) translateY(-1px);
+    opacity: 1;
+  }
+
+  .option-text {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.45;
+    flex: 1;
+  }
+  .option.selected .option-text { font-weight: 400; color: var(--heading); }
+
+  /* Dropdown */
+  select.q-select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a7a60' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    transition: border-color var(--transition);
+  }
+  select.q-select:focus { outline: none; border-color: var(--accent-dark); }
+
+  input[type="text"], input[type="email"], input[type="tel"], textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color var(--transition);
+    resize: vertical;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent-dark); }
+  input::placeholder, textarea::placeholder { color: #a8c4b8; font-weight: 300; }
+
+  .field-group { display: flex; flex-direction: column; gap: 14px; }
+  .field-label {
+    font-size: 11px; font-weight: 700; color: var(--heading);
+    opacity: 0.65; margin-bottom: 5px; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .field-wrap { display: flex; flex-direction: column; gap: 4px; }
+
+  .other-input-wrap { margin-top: 8px; display: none; }
+  .other-input-wrap.visible { display: block; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex; gap: 10px; margin-top: 32px;
+    align-items: center; flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 24px;
+    border-radius: var(--radius);
+    font-family: 'Manrope', sans-serif;
+    font-size: 13.5px;
+    font-weight: 300;
+    cursor: pointer;
+    transition: all var(--transition);
+    border: 2px solid var(--accent-dark);
+    background: transparent;
+    color: var(--heading);
+    letter-spacing: 0.01em;
+  }
+  .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--heading); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { font-weight: 400; }
+  .btn-ghost { opacity: 0.55; }
+  .btn-ghost:hover { opacity: 1; }
+  .btn-skip {
+    background: transparent; color: var(--muted); font-size: 12.5px;
+    border: none; padding: 0; margin-left: auto;
+    text-decoration: underline; text-underline-offset: 3px; font-weight: 300;
+  }
+  .btn-skip:hover { color: var(--heading); background: transparent; border: none; }
+
+  .error-msg {
+    font-size: 12.5px; font-weight: 300; color: var(--error);
+    margin-top: 8px; display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  .end-accent-bar {
+    width: 48px; height: 4px;
+    background: var(--accent);
+    border-radius: 99px;
+    margin-bottom: 28px;
+  }
+  .end-title {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 4vw, 2rem);
+    color: var(--heading);
+    margin-bottom: 14px;
+    letter-spacing: -0.02em;
+  }
+
+  .submit-status {
+    font-size: 13px; font-weight: 300; color: var(--muted);
+    margin-top: 10px; display: none;
+  }
+  .submit-status.visible { display: block; }
+
+  @media (max-width: 480px) { .btn-skip { margin-left: 0; } }
+</style>
+</head>
+<body>
+<div class="survey-wrapper">
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+
+  <!-- WELCOME -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-badge">Reform Bio × USDA SAS</div>
+    <h1>Farmer &amp; Ag Partner<br><span class="underline-accent">Feedback Survey</span></h1>
+    <div class="welcome-meta">
+      <div class="meta-item"><div class="meta-line"></div> ~3 minutes</div>
+      <div class="meta-item"><div class="meta-line"></div> Responses summarized in aggregate</div>
+    </div>
+    <p class="welcome-body">
+      Reform Bio is serving as a Co-Primary Investigator, alongside Iowa State University, University of Nebraska, and University of Wisconsin, on a proposed USDA AFRI Strengthening Agricultural Systems (SAS) grant.<br><br>
+      We are gathering quick input from farmers and agricultural supply chain partners to ensure this project addresses real on-farm needs and market realities. If you opt in, we may include your name or operation in a letter of support.
+    </p>
+    <div class="btn-row" style="margin-top:36px">
+      <button class="btn btn-primary" onclick="goTo('screen-q1')">Start Survey →</button>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="screen" id="screen-q1">
+    <div class="q-label">Question 1 of 12</div>
+    <div class="q-text">Which best describes your <span class="highlight">role in agriculture</span>?</div>
+    <div class="options" id="q1-options">
+      <div class="option" onclick="selectRadio('q1','farmer',this)"><div class="option-indicator"></div><div class="option-text">Farmer / Producer</div></div>
+      <div class="option" onclick="selectRadio('q1','industry',this)"><div class="option-indicator"></div><div class="option-text">Agronomist / Crop Advisor</div></div>
+      <div class="option" onclick="selectRadio('q1','industry',this)"><div class="option-indicator"></div><div class="option-text">Agricultural Sales / Service / Retail</div></div>
+      <div class="option" onclick="selectRadio('q1','industry',this)"><div class="option-indicator"></div><div class="option-text">Researcher / Extension / Educator</div></div>
+      <div class="option" onclick="selectRadio('q1','industry',this); showOtherWrap('q1-other')"><div class="option-indicator"></div><div class="option-text">Other</div></div>
+    </div>
+    <div class="other-input-wrap" id="q1-other"><input type="text" placeholder="Please specify…" id="q1-other-text"></div>
+    <div class="error-msg" id="q1-error">Please select an option to continue.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-welcome')">← Back</button>
+      <button class="btn btn-primary" onclick="nextQ1()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ===== FARMER PATH ===== -->
+
+  <div class="screen" id="screen-f2">
+    <div class="q-label">Question 2 of 12</div>
+    <div class="q-text">Which of the following are part of your <span class="highlight">operation</span>?</div>
+    <div class="q-sub">Select all that apply</div>
+    <div class="options" id="f2-options">
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Corn</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Wheat / small grains</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Alfalfa &amp; other forages</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Sugarcane</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Dairy cattle</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Beef cattle</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Hogs</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Poultry</div></div>
+      <div class="option checkbox" onclick="toggleCB(this); toggleOtherByEl(this,'f2-other')"><div class="option-indicator"></div><div class="option-text">Other</div></div>
+    </div>
+    <div class="other-input-wrap" id="f2-other"><input type="text" placeholder="Please specify…" id="f2-other-text"></div>
+    <div class="error-msg" id="f2-error">Please select at least one option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-q1')">← Back</button>
+      <button class="btn btn-primary" onclick="nextCB('f2','screen-f3')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f3">
+    <div class="q-label">Question 3 of 12</div>
+    <div class="q-text">Do you <span class="highlight">irrigate</span> any of your crops?</div>
+    <div class="options" id="f3-options">
+      <div class="option" onclick="selectRadio('f3','yes',this)"><div class="option-indicator"></div><div class="option-text">Yes</div></div>
+      <div class="option" onclick="selectRadio('f3','no',this)"><div class="option-indicator"></div><div class="option-text">No</div></div>
+      <div class="option" onclick="selectRadio('f3','na',this)"><div class="option-indicator"></div><div class="option-text">Not applicable</div></div>
+    </div>
+    <div class="error-msg" id="f3-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f2')">← Back</button>
+      <button class="btn btn-primary" onclick="nextF3()">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f3a">
+    <div class="q-label">Question 3a of 12</div>
+    <div class="q-text">Which crops do you <span class="highlight">irrigate</span>?</div>
+    <div class="q-sub">Select all that apply</div>
+    <div class="options" id="f3a-options">
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Corn</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Wheat / small grains</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Alfalfa &amp; other forages</div></div>
+      <div class="option checkbox" onclick="toggleCB(this); toggleOtherByEl(this,'f3a-other')"><div class="option-indicator"></div><div class="option-text">Other</div></div>
+    </div>
+    <div class="other-input-wrap" id="f3a-other"><input type="text" placeholder="Please specify…" id="f3a-other-text"></div>
+    <div class="error-msg" id="f3a-error">Please select at least one option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f3')">← Back</button>
+      <button class="btn btn-primary" onclick="nextCB('f3a','screen-f4')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f4">
+    <div class="q-label">Question 4 of 12</div>
+    <div class="q-text">Does your farm produce any of these <span class="highlight">materials</span> in meaningful quantities?</div>
+    <div class="q-sub">Select all that apply</div>
+    <div class="options" id="f4-options">
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Corn stover / stalks</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Straw (wheat / small grain)</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Manure (cattle, hog, poultry)</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Sugarcane residues (bagasse / leavings)</div></div>
+      <div class="option checkbox" onclick="toggleCB(this); toggleOtherByEl(this,'f4-other')"><div class="option-indicator"></div><div class="option-text">Other crop residues</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">None / not applicable</div></div>
+    </div>
+    <div class="other-input-wrap" id="f4-other"><input type="text" placeholder="Please specify…" id="f4-other-text"></div>
+    <div class="error-msg" id="f4-error">Please select at least one option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="f4-back-btn" onclick="goTo('screen-f3')">← Back</button>
+      <button class="btn btn-primary" onclick="nextCB('f4','screen-f5')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f5">
+    <div class="q-label">Question 5 of 12</div>
+    <div class="q-text">Do you currently use or sell residues or manure for <span class="highlight">value</span>?</div>
+    <div class="q-sub">Income, savings, or other benefits</div>
+    <div class="options" id="f5-options">
+      <div class="option" onclick="selectRadio('f5','yes',this)"><div class="option-indicator"></div><div class="option-text">Yes</div></div>
+      <div class="option" onclick="selectRadio('f5','no',this)"><div class="option-indicator"></div><div class="option-text">No</div></div>
+      <div class="option" onclick="selectRadio('f5','unsure',this)"><div class="option-indicator"></div><div class="option-text">Not sure / depends</div></div>
+    </div>
+    <div class="error-msg" id="f5-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f4')">← Back</button>
+      <button class="btn btn-primary" onclick="nextF5()">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f5a">
+    <div class="q-label">Question 5a of 12</div>
+    <div class="q-text">Which best describes <span class="highlight">how you capture</span> that value?</div>
+    <div class="q-sub">Optional — select all that apply</div>
+    <div class="options" id="f5a-options">
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Bedding / on-farm use</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Composting / soil amendment</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Sold or contracted (livestock, compost, industrial)</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Anaerobic digester / biogas</div></div>
+      <div class="option checkbox" onclick="toggleCB(this); toggleOtherByEl(this,'f5a-other')"><div class="option-indicator"></div><div class="option-text">Other</div></div>
+    </div>
+    <div class="other-input-wrap" id="f5a-other"><input type="text" placeholder="Please specify…" id="f5a-other-text"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f5')">← Back</button>
+      <button class="btn btn-primary" onclick="goTo('screen-f6')">Continue →</button>
+      <button class="btn btn-skip" onclick="goTo('screen-f6')">Skip</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f6">
+    <div class="q-label">Question 6 of 12</div>
+    <div class="q-text">How interested are you in creating <span class="highlight">additional value</span> from crop residues or manure?</div>
+    <div class="q-sub">New revenue or cost savings</div>
+    <div class="options" id="f6-options">
+      <div class="option" onclick="selectRadio('f6','very',this)"><div class="option-indicator"></div><div class="option-text">Very interested</div></div>
+      <div class="option" onclick="selectRadio('f6','somewhat',this)"><div class="option-indicator"></div><div class="option-text">Somewhat interested</div></div>
+      <div class="option" onclick="selectRadio('f6','not',this)"><div class="option-indicator"></div><div class="option-text">Not interested</div></div>
+      <div class="option" onclick="selectRadio('f6','unsure',this)"><div class="option-indicator"></div><div class="option-text">Not sure</div></div>
+    </div>
+    <div class="error-msg" id="f6-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="f6-back-btn" onclick="goTo('screen-f5')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('f6','screen-f7')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f7">
+    <div class="q-label">Question 7 of 12</div>
+    <div class="q-text">Would you support converting biomass into a <span class="highlight">livestock feed ingredient</span>?</div>
+    <div class="q-sub">To partially offset traditional feed inputs</div>
+    <div class="options" id="f7-options">
+      <div class="option" onclick="selectRadio('f7','support',this)"><div class="option-indicator"></div><div class="option-text">Support</div></div>
+      <div class="option" onclick="selectRadio('f7','no',this)"><div class="option-indicator"></div><div class="option-text">Do not support</div></div>
+      <div class="option" onclick="selectRadio('f7','unsure',this)"><div class="option-indicator"></div><div class="option-text">Unsure / need more information</div></div>
+    </div>
+    <div class="error-msg" id="f7-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f6')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('f7','screen-f8')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f8">
+    <div class="q-label">Question 8 of 12</div>
+    <div class="q-text">Would you support converting biomass into <span class="highlight">fertilizer or soil amendment</span> products?</div>
+    <div class="q-sub">To offset conventional inputs while improving nutrient efficiency</div>
+    <div class="options" id="f8-options">
+      <div class="option" onclick="selectRadio('f8','support',this)"><div class="option-indicator"></div><div class="option-text">Support</div></div>
+      <div class="option" onclick="selectRadio('f8','no',this)"><div class="option-indicator"></div><div class="option-text">Do not support</div></div>
+      <div class="option" onclick="selectRadio('f8','unsure',this)"><div class="option-indicator"></div><div class="option-text">Unsure / need more information</div></div>
+    </div>
+    <div class="error-msg" id="f8-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f7')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('f8','screen-f9')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f9">
+    <div class="q-label">Question 9 of 12</div>
+    <div class="q-text">Would you support producing <span class="highlight">bio-oil and energy co-products</span> as part of an integrated biomass system?</div>
+    <div class="q-sub">With primary focus on feed and agricultural products</div>
+    <div class="options" id="f9-options">
+      <div class="option" onclick="selectRadio('f9','support',this)"><div class="option-indicator"></div><div class="option-text">Support</div></div>
+      <div class="option" onclick="selectRadio('f9','no',this)"><div class="option-indicator"></div><div class="option-text">Do not support</div></div>
+      <div class="option" onclick="selectRadio('f9','unsure',this)"><div class="option-indicator"></div><div class="option-text">Unsure / need more information</div></div>
+    </div>
+    <div class="error-msg" id="f9-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f8')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('f9','screen-f10')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f10">
+    <div class="q-label">Question 10 of 12</div>
+    <div class="q-text">How important is it to <span class="highlight">reduce reliance on irrigated forage</span> in your region?</div>
+    <div class="q-sub">By using regionally available non-irrigated biomass for feed</div>
+    <div class="options" id="f10-options">
+      <div class="option" onclick="selectRadio('f10','very',this)"><div class="option-indicator"></div><div class="option-text">Very important</div></div>
+      <div class="option" onclick="selectRadio('f10','somewhat',this)"><div class="option-indicator"></div><div class="option-text">Somewhat important</div></div>
+      <div class="option" onclick="selectRadio('f10','not',this)"><div class="option-indicator"></div><div class="option-text">Not important</div></div>
+      <div class="option" onclick="selectRadio('f10','na',this)"><div class="option-indicator"></div><div class="option-text">Not sure / not applicable</div></div>
+    </div>
+    <div class="error-msg" id="f10-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f9')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('f10','screen-f11')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f11">
+    <div class="q-label">Question 11 of 12</div>
+    <div class="q-text">Would you be willing to be listed as a <span class="highlight">supporter</span> of this USDA SAS proposal?</div>
+    <div class="options" id="f11-options">
+      <div class="option" onclick="selectRadio('f11','yes',this)"><div class="option-indicator"></div><div class="option-text">Yes — you may list me / my operation</div></div>
+      <div class="option" onclick="selectRadio('f11','maybe',this)"><div class="option-indicator"></div><div class="option-text">Maybe — contact me to discuss</div></div>
+      <div class="option" onclick="selectRadio('f11','no',this)"><div class="option-indicator"></div><div class="option-text">No</div></div>
+    </div>
+    <div class="error-msg" id="f11-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f10')">← Back</button>
+      <button class="btn btn-primary" onclick="nextF11()">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-f11a">
+    <div class="q-label">Question 11a–11b of 12</div>
+    <div class="q-text">How should we <span class="highlight">list you</span>?</div>
+    <div class="field-group" style="margin-bottom:28px">
+      <div class="field-wrap"><div class="field-label">Name *</div><input type="text" id="f11a-name" placeholder="Your full name"></div>
+      <div class="field-wrap"><div class="field-label">Farm / Organization *</div><input type="text" id="f11a-org" placeholder="Farm or organization name"></div>
+      <div class="field-wrap"><div class="field-label">City, State *</div><input type="text" id="f11a-location" placeholder="e.g. Ames, Iowa"></div>
+      <div class="field-wrap"><div class="field-label">Email (optional)</div><input type="email" id="f11a-email" placeholder="you@example.com"></div>
+      <div class="field-wrap"><div class="field-label">Phone (optional)</div><input type="tel" id="f11a-phone" placeholder="(555) 000-0000"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="q-text" style="font-size:1.05rem;margin-top:20px;margin-bottom:6px">One sentence we may quote in a <span class="highlight">letter of support</span></div>
+    <div class="q-sub" style="margin-bottom:14px">Optional</div>
+    <textarea id="f11b-quote" rows="3" placeholder="I support this project because…"></textarea>
+    <div class="error-msg" id="f11a-error">Please fill in your name, operation, and location.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-f11')">← Back</button>
+      <button class="btn btn-primary" onclick="nextF11a()">Submit →</button>
+    </div>
+    <div class="submit-status" id="f-submit-status"></div>
+  </div>
+
+  <!-- ===== INDUSTRY PATH ===== -->
+
+  <div class="screen" id="screen-i2">
+    <div class="q-label">Question 2 of 12</div>
+    <div class="q-text">Which best describes your <span class="highlight">organization</span>?</div>
+    <select class="q-select" id="i2-select">
+      <option value="" disabled selected>Select one…</option>
+      <option>Agricultural retailer / coop</option>
+      <option>Input manufacturer (fertilizer, feed, seed, crop protection, biologicals)</option>
+      <option>Livestock feed company / nutrition</option>
+      <option>Dairy / beef / pork / poultry integrator</option>
+      <option>Commodity group / association</option>
+      <option>University / Extension / research organization</option>
+      <option>Technology provider (equipment, digital ag, logistics)</option>
+      <option>Processor / mill / refinery (ethanol, sugar, grain)</option>
+      <option>Government / NGO / watershed organization</option>
+      <option>Other</option>
+    </select>
+    <div class="error-msg" id="i2-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-q1')">← Back</button>
+      <button class="btn btn-primary" onclick="nextDD('i2','screen-i3')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i3">
+    <div class="q-label">Question 3 of 12</div>
+    <div class="q-text">What <span class="highlight">geography</span> do you primarily serve or operate in?</div>
+    <div class="options" id="i3-options">
+      <div class="option" onclick="selectRadio('i3','local',this)"><div class="option-indicator"></div><div class="option-text">Local / single county</div></div>
+      <div class="option" onclick="selectRadio('i3','regional',this)"><div class="option-indicator"></div><div class="option-text">Multi-county / regional</div></div>
+      <div class="option" onclick="selectRadio('i3','state',this)"><div class="option-indicator"></div><div class="option-text">Single state</div></div>
+      <div class="option" onclick="selectRadio('i3','multistate',this)"><div class="option-indicator"></div><div class="option-text">Multi-state</div></div>
+      <div class="option" onclick="selectRadio('i3','national',this)"><div class="option-indicator"></div><div class="option-text">National</div></div>
+      <div class="option" onclick="selectRadio('i3','intl',this)"><div class="option-indicator"></div><div class="option-text">International</div></div>
+    </div>
+    <div class="error-msg" id="i3-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i2')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('i3','screen-i3a')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i3a">
+    <div class="q-label">Question 3a of 12</div>
+    <div class="q-text">What <span class="highlight">state(s)</span> are most relevant to your work?</div>
+    <div class="q-sub">Optional</div>
+    <textarea id="i3a-states" rows="2" placeholder="e.g. Iowa, Nebraska, Wisconsin"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i3')">← Back</button>
+      <button class="btn btn-primary" onclick="goTo('screen-i4')">Continue →</button>
+      <button class="btn btn-skip" onclick="goTo('screen-i4')">Skip</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i4">
+    <div class="q-label">Question 4 of 12</div>
+    <div class="q-text">Which best describes <span class="highlight">what you do</span>?</div>
+    <div class="q-sub">Select all that apply</div>
+    <div class="options" id="i4-options">
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Advise farmers on agronomy / nutrient management</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Sell or service farm inputs (fertilizer, seed, crop protection, etc.)</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Manage feed procurement / livestock nutrition</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Process agricultural products or byproducts</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Conduct research / field trials / demonstration plots</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Provide education, training, or extension programming</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Support conservation / watershed initiatives</div></div>
+      <div class="option checkbox" onclick="toggleCB(this); toggleOtherByEl(this,'i4-other')"><div class="option-indicator"></div><div class="option-text">Other</div></div>
+    </div>
+    <div class="other-input-wrap" id="i4-other"><input type="text" placeholder="Please specify…" id="i4-other-text"></div>
+    <div class="error-msg" id="i4-error">Please select at least one option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i3a')">← Back</button>
+      <button class="btn btn-primary" onclick="nextCB('i4','screen-i5')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i5">
+    <div class="q-label">Question 5 of 12</div>
+    <div class="q-text">How common is it for producers to have <span class="highlight">underutilized biomass</span> available?</div>
+    <div class="q-sub">Residues or manure</div>
+    <div class="options" id="i5-options">
+      <div class="option" onclick="selectRadio('i5','very',this)"><div class="option-indicator"></div><div class="option-text">Very common</div></div>
+      <div class="option" onclick="selectRadio('i5','somewhat',this)"><div class="option-indicator"></div><div class="option-text">Somewhat common</div></div>
+      <div class="option" onclick="selectRadio('i5','not',this)"><div class="option-indicator"></div><div class="option-text">Not common</div></div>
+      <div class="option" onclick="selectRadio('i5','unsure',this)"><div class="option-indicator"></div><div class="option-text">Not sure</div></div>
+    </div>
+    <div class="error-msg" id="i5-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i4')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('i5','screen-i6')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i6">
+    <div class="q-label">Question 6 of 12</div>
+    <div class="q-text">What are the biggest <span class="highlight">barriers</span> to converting residues/manure into new value?</div>
+    <div class="q-sub">Select up to 3</div>
+    <div class="options" id="i6-options">
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3)"><div class="option-indicator"></div><div class="option-text">Logistics / collection / hauling cost</div></div>
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3)"><div class="option-indicator"></div><div class="option-text">Equipment / infrastructure availability</div></div>
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3)"><div class="option-indicator"></div><div class="option-text">Quality variability / consistency</div></div>
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3)"><div class="option-indicator"></div><div class="option-text">Farmer time / labor constraints</div></div>
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3)"><div class="option-indicator"></div><div class="option-text">Market demand / buyer uncertainty</div></div>
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3)"><div class="option-indicator"></div><div class="option-text">Food / feed safety concerns</div></div>
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3)"><div class="option-indicator"></div><div class="option-text">Unclear economics / ROI</div></div>
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3)"><div class="option-indicator"></div><div class="option-text">Need for trusted validation / data</div></div>
+      <div class="option checkbox" onclick="toggleCBMax(this,'i6',3); toggleOtherByEl(this,'i6-other')"><div class="option-indicator"></div><div class="option-text">Other</div></div>
+    </div>
+    <div class="other-input-wrap" id="i6-other"><input type="text" placeholder="Please specify…" id="i6-other-text"></div>
+    <div class="error-msg" id="i6-error">Please select at least one option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i5')">← Back</button>
+      <button class="btn btn-primary" onclick="nextCB('i6','screen-i7')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i7">
+    <div class="q-label">Question 7 of 12</div>
+    <div class="q-text">Would you support converting biomass into a <span class="highlight">livestock feed ingredient</span>?</div>
+    <div class="q-sub">To partially offset traditional feed inputs</div>
+    <div class="options" id="i7-options">
+      <div class="option" onclick="selectRadio('i7','support',this)"><div class="option-indicator"></div><div class="option-text">Support</div></div>
+      <div class="option" onclick="selectRadio('i7','no',this)"><div class="option-indicator"></div><div class="option-text">Do not support</div></div>
+      <div class="option" onclick="selectRadio('i7','unsure',this)"><div class="option-indicator"></div><div class="option-text">Unsure / need more information</div></div>
+    </div>
+    <div class="error-msg" id="i7-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i6')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('i7','screen-i8')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i8">
+    <div class="q-label">Question 8 of 12</div>
+    <div class="q-text">Would you support converting biomass into <span class="highlight">fertilizer or soil amendment</span> products?</div>
+    <div class="q-sub">To offset conventional inputs while improving nutrient efficiency</div>
+    <div class="options" id="i8-options">
+      <div class="option" onclick="selectRadio('i8','support',this)"><div class="option-indicator"></div><div class="option-text">Support</div></div>
+      <div class="option" onclick="selectRadio('i8','no',this)"><div class="option-indicator"></div><div class="option-text">Do not support</div></div>
+      <div class="option" onclick="selectRadio('i8','unsure',this)"><div class="option-indicator"></div><div class="option-text">Unsure / need more information</div></div>
+    </div>
+    <div class="error-msg" id="i8-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i7')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('i8','screen-i9')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i9">
+    <div class="q-label">Question 9 of 12</div>
+    <div class="q-text">Would you support producing <span class="highlight">bio-oil and energy co-products</span> as part of an integrated biomass system?</div>
+    <div class="q-sub">With primary focus on feed and agricultural products</div>
+    <div class="options" id="i9-options">
+      <div class="option" onclick="selectRadio('i9','support',this)"><div class="option-indicator"></div><div class="option-text">Support</div></div>
+      <div class="option" onclick="selectRadio('i9','no',this)"><div class="option-indicator"></div><div class="option-text">Do not support</div></div>
+      <div class="option" onclick="selectRadio('i9','unsure',this)"><div class="option-indicator"></div><div class="option-text">Unsure / need more information</div></div>
+    </div>
+    <div class="error-msg" id="i9-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i8')">← Back</button>
+      <button class="btn btn-primary" onclick="nextR('i9','screen-i10')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i10">
+    <div class="q-label">Question 10 of 12</div>
+    <div class="q-text">Which types of <span class="highlight">participation</span> would your organization consider?</div>
+    <div class="q-sub">Select all that apply</div>
+    <div class="options" id="i10-options">
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Help recruit producers for on-farm trials / field demonstrations</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Provide trial sites or research support (plots, sampling, analysis)</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Provide agronomy or nutrient management advisory support</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Support education / outreach events (workshops, field days, webinars)</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Provide operational support (logistics, storage, handling)</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Provide letters of support only</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Not sure / depends</div></div>
+      <div class="option checkbox" onclick="toggleCB(this)"><div class="option-indicator"></div><div class="option-text">Not interested</div></div>
+    </div>
+    <div class="error-msg" id="i10-error">Please select at least one option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i9')">← Back</button>
+      <button class="btn btn-primary" onclick="nextCB('i10','screen-i11')">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i11">
+    <div class="q-label">Question 11 of 12</div>
+    <div class="q-text">Would you be willing to be listed as a <span class="highlight">supporter</span> of this USDA SAS proposal?</div>
+    <div class="options" id="i11-options">
+      <div class="option" onclick="selectRadio('i11','yes',this)"><div class="option-indicator"></div><div class="option-text">Yes — you may list my organization</div></div>
+      <div class="option" onclick="selectRadio('i11','maybe',this)"><div class="option-indicator"></div><div class="option-text">Maybe — contact me to discuss</div></div>
+      <div class="option" onclick="selectRadio('i11','no',this)"><div class="option-indicator"></div><div class="option-text">No</div></div>
+    </div>
+    <div class="error-msg" id="i11-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i10')">← Back</button>
+      <button class="btn btn-primary" onclick="nextI11()">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i11a">
+    <div class="q-label">Question 11a–11b of 12</div>
+    <div class="q-text">How should we <span class="highlight">list your organization</span>?</div>
+    <div class="field-group" style="margin-bottom:28px">
+      <div class="field-wrap"><div class="field-label">Name *</div><input type="text" id="i11a-name" placeholder="Your full name"></div>
+      <div class="field-wrap"><div class="field-label">Title *</div><input type="text" id="i11a-title" placeholder="Your title or role"></div>
+      <div class="field-wrap"><div class="field-label">Organization *</div><input type="text" id="i11a-org" placeholder="Organization name"></div>
+      <div class="field-wrap"><div class="field-label">City, State *</div><input type="text" id="i11a-location" placeholder="e.g. Madison, Wisconsin"></div>
+      <div class="field-wrap"><div class="field-label">Email *</div><input type="email" id="i11a-email" placeholder="you@organization.com"></div>
+      <div class="field-wrap"><div class="field-label">Phone (optional)</div><input type="tel" id="i11a-phone" placeholder="(555) 000-0000"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="q-text" style="font-size:1.05rem;margin-top:20px;margin-bottom:6px">One sentence we may quote in a <span class="highlight">letter of support</span></div>
+    <div class="q-sub" style="margin-bottom:14px">Optional</div>
+    <textarea id="i11b-quote" rows="3" placeholder="I support this project because…"></textarea>
+    <div class="error-msg" id="i11a-error">Please fill in your name, title, organization, location, and email.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goTo('screen-i11')">← Back</button>
+      <button class="btn btn-primary" onclick="nextI11a()">Continue →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-i12">
+    <div class="q-label">Question 12 of 12</div>
+    <div class="q-text">Would you consider serving as a <span class="highlight">stakeholder or advisor</span> if the grant is awarded?</div>
+    <div class="q-sub">Advisory board member, education partner, or trial partner</div>
+    <div class="options" id="i12-options">
+      <div class="option" onclick="selectRadio('i12','yes',this)"><div class="option-indicator"></div><div class="option-text">Yes</div></div>
+      <div class="option" onclick="selectRadio('i12','maybe',this)"><div class="option-indicator"></div><div class="option-text">Maybe</div></div>
+      <div class="option" onclick="selectRadio('i12','no',this)"><div class="option-indicator"></div><div class="option-text">No</div></div>
+    </div>
+    <div class="error-msg" id="i12-error">Please select an option.</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="i12-back-btn" onclick="goTo('screen-i11')">← Back</button>
+      <button class="btn btn-primary" onclick="submitIndustry()">Submit →</button>
+    </div>
+    <div class="submit-status" id="i-submit-status"></div>
+  </div>
+
+  <!-- END SCREENS -->
+  <div class="screen" id="screen-end-farmer">
+    <div class="end-accent-bar"></div>
+    <div class="end-title">Thank you<span style="color:var(--accent)">.</span></div>
+    <p class="welcome-body">Your input helps ensure this SAS proposal is grounded in real farm needs and practical adoption pathways. If you opted in for a letter of support, we may follow up.</p>
+  </div>
+
+  <div class="screen" id="screen-end-industry">
+    <div class="end-accent-bar"></div>
+    <div class="end-title">Thank you<span style="color:var(--accent)">.</span></div>
+    <p class="welcome-body">Your input helps ensure this SAS proposal is grounded in real-world adoption needs and market pathways. If you opted in for a letter of support or follow-up, we may reach out.</p>
+  </div>
+</div>
+
+<script>
+  // ─── CONFIG ─────────────────────────────────────────────────────────────────
+  // After deploying your Apps Script, replace the placeholder below with your URL:
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxJ2RNk9qT5w8lY9O7faRIehvYCj0LCdZiFzxIMoz3MCDJ0_hK1mulPuGkcy328k4rm/exec';
+  // ────────────────────────────────────────────────────────────────────────────
+
+  const ans = {};
+
+  const progressMap = {
+    'screen-welcome':0,'screen-q1':5,
+    'screen-f2':12,'screen-f3':20,'screen-f3a':25,'screen-f4':30,
+    'screen-f5':38,'screen-f5a':43,'screen-f6':50,'screen-f7':58,
+    'screen-f8':65,'screen-f9':72,'screen-f10':79,'screen-f11':86,
+    'screen-f11a':93,'screen-end-farmer':100,
+    'screen-i2':12,'screen-i3':20,'screen-i3a':25,'screen-i4':30,
+    'screen-i5':38,'screen-i6':45,'screen-i7':52,'screen-i8':59,
+    'screen-i9':66,'screen-i10':73,'screen-i11':80,'screen-i11a':87,
+    'screen-i12':93,'screen-end-industry':100,
+  };
+
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('progressBar').style.width = (progressMap[id] ?? 0) + '%';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ─── Selection ────────────────────────────────────────────────────────────
+
+  function selectRadio(key, val, el) {
+    el.closest('.options').querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    ans[key] = val;
+  }
+
+  function toggleCB(el) { el.classList.toggle('selected'); }
+
+  function toggleOtherByEl(el, id) {
+    const w = document.getElementById(id);
+    if (w) el.classList.contains('selected') ? w.classList.add('visible') : w.classList.remove('visible');
+  }
+
+  function showOtherWrap(id) { document.getElementById(id)?.classList.add('visible'); }
+
+  function toggleCBMax(el, gid, max) {
+    const sel = el.closest('.options').querySelectorAll('.option.selected');
+    if (!el.classList.contains('selected') && sel.length >= max) {
+      showErr(gid+'-error','You can select up to '+max+' options.');
+      setTimeout(()=>hideErr(gid+'-error'), 2500);
+      return;
+    }
+    el.classList.toggle('selected');
+  }
+
+  function getChecked(oid) { return document.querySelectorAll('#'+oid+' .option.selected'); }
+  function checkedLabels(oid) {
+    return Array.from(getChecked(oid)).map(o=>o.querySelector('.option-text').textContent.trim());
+  }
+
+  function showErr(id,msg){ const e=document.getElementById(id); if(!e)return; if(msg)e.textContent=msg; e.classList.add('visible'); }
+  function hideErr(id){ document.getElementById(id)?.classList.remove('visible'); }
+
+  // ─── Navigation ───────────────────────────────────────────────────────────
+
+  function nextQ1(){
+    if(!ans['q1']){showErr('q1-error');return;} hideErr('q1-error');
+    goTo(ans['q1']==='farmer'?'screen-f2':'screen-i2');
+  }
+
+  function nextF3(){
+    if(!ans['f3']){showErr('f3-error');return;} hideErr('f3-error');
+    const yes=ans['f3']==='yes';
+    document.getElementById('f4-back-btn').onclick=()=>goTo(yes?'screen-f3a':'screen-f3');
+    goTo(yes?'screen-f3a':'screen-f4');
+  }
+
+  function nextF5(){
+    if(!ans['f5']){showErr('f5-error');return;} hideErr('f5-error');
+    const yes=ans['f5']==='yes';
+    document.getElementById('f6-back-btn').onclick=()=>goTo(yes?'screen-f5a':'screen-f5');
+    goTo(yes?'screen-f5a':'screen-f6');
+  }
+
+  function nextF11(){
+    if(!ans['f11']){showErr('f11-error');return;} hideErr('f11-error');
+    (ans['f11']==='yes'||ans['f11']==='maybe')?goTo('screen-f11a'):submitFarmer();
+  }
+
+  function nextF11a(){
+    const n=v('f11a-name'),o=v('f11a-org'),l=v('f11a-location');
+    if(!n||!o||!l){showErr('f11a-error');return;} hideErr('f11a-error');
+    submitFarmer();
+  }
+
+  function nextI11(){
+    if(!ans['i11']){showErr('i11-error');return;} hideErr('i11-error');
+    const contact=ans['i11']==='yes'||ans['i11']==='maybe';
+    document.getElementById('i12-back-btn').onclick=()=>goTo(contact?'screen-i11a':'screen-i11');
+    contact?goTo('screen-i11a'):goTo('screen-i12');
+  }
+
+  function nextI11a(){
+    const n=v('i11a-name'),t=v('i11a-title'),o=v('i11a-org'),l=v('i11a-location'),e=v('i11a-email');
+    if(!n||!t||!o||!l||!e){showErr('i11a-error');return;} hideErr('i11a-error');
+    goTo('screen-i12');
+  }
+
+  function nextR(key,next){
+    if(!ans[key]){showErr(key+'-error');return;} hideErr(key+'-error'); goTo(next);
+  }
+
+  function nextCB(gid,next){
+    if(getChecked(gid+'-options').length===0){showErr(gid+'-error');return;} hideErr(gid+'-error'); goTo(next);
+  }
+
+  function nextDD(key,next){
+    const el=document.getElementById(key+'-select');
+    if(!el.value){showErr(key+'-error');return;} hideErr(key+'-error'); ans[key]=el.value; goTo(next);
+  }
+
+  function v(id){ return (document.getElementById(id)?.value||'').trim(); }
+
+  // ─── Data collection ──────────────────────────────────────────────────────
+
+  function farmerData(){
+    return {
+      path:'Farmer', timestamp:new Date().toISOString(),
+      q1_role: ans['q1'], q1_other: v('q1-other-text'),
+      q2_operation: checkedLabels('f2-options').join(', '), q2_other: v('f2-other-text'),
+      q3_irrigation: ans['f3']||'',
+      q3a_irrigated_crops: checkedLabels('f3a-options').join(', '), q3a_other: v('f3a-other-text'),
+      q4_biomass: checkedLabels('f4-options').join(', '), q4_other: v('f4-other-text'),
+      q5_current_value: ans['f5']||'',
+      q5a_how: checkedLabels('f5a-options').join(', '), q5a_other: v('f5a-other-text'),
+      q6_interest: ans['f6']||'', q7_feed: ans['f7']||'',
+      q8_fertilizer: ans['f8']||'', q9_biooil: ans['f9']||'',
+      q10_irrigated_forage: ans['f10']||'', q11_support: ans['f11']||'',
+      q11a_name: v('f11a-name'), q11a_org: v('f11a-org'),
+      q11a_location: v('f11a-location'), q11a_email: v('f11a-email'),
+      q11a_phone: v('f11a-phone'), q11b_quote: v('f11b-quote'),
+    };
+  }
+
+  function industryData(){
+    return {
+      path:'Industry Partner', timestamp:new Date().toISOString(),
+      q1_role: ans['q1'], q1_other: v('q1-other-text'),
+      q2_org_type: ans['i2']||'', q3_geography: ans['i3']||'',
+      q3a_states: v('i3a-states'),
+      q4_value_chain: checkedLabels('i4-options').join(', '), q4_other: v('i4-other-text'),
+      q5_biomass: ans['i5']||'',
+      q6_barriers: checkedLabels('i6-options').join(', '), q6_other: v('i6-other-text'),
+      q7_feed: ans['i7']||'', q8_fertilizer: ans['i8']||'', q9_biooil: ans['i9']||'',
+      q10_participation: checkedLabels('i10-options').join(', '),
+      q11_support: ans['i11']||'',
+      q11a_name: v('i11a-name'), q11a_title: v('i11a-title'),
+      q11a_org: v('i11a-org'), q11a_location: v('i11a-location'),
+      q11a_email: v('i11a-email'), q11a_phone: v('i11a-phone'),
+      q11b_quote: v('i11b-quote'), q12_advisory: ans['i12']||'',
+    };
+  }
+
+  // ─── Submit ───────────────────────────────────────────────────────────────
+
+  function postData(data, statusId, endScreen){
+    const el = document.getElementById(statusId);
+    el.textContent = 'Submitting…'; el.classList.add('visible');
+
+    // Hidden iframe + form avoids CORS entirely — Apps Script handles form POSTs natively
+    let iframe = document.getElementById('submit-iframe');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.name = 'submit-iframe';
+      iframe.id   = 'submit-iframe';
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+    }
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = APPS_SCRIPT_URL;
+    form.target = 'submit-iframe';
+
+    const input = document.createElement('input');
+    input.type  = 'hidden';
+    input.name  = 'payload';
+    input.value = JSON.stringify(data);
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+
+    setTimeout(() => goTo(endScreen), 1200);
+  }
+
+  function submitFarmer(){ postData(farmerData(),'f-submit-status','screen-end-farmer'); }
+
+  function submitIndustry(){
+    if(!ans['i12']){showErr('i12-error');return;} hideErr('i12-error');
+    postData(industryData(),'i-submit-status','screen-end-industry');
+  }
+</script>
+
+<!--
+╔══════════════════════════════════════════════════════════════════╗
+║  GOOGLE APPS SCRIPT — How to connect to Google Sheets           ║
+╠══════════════════════════════════════════════════════════════════╣
+║                                                                  ║
+║  1. Create a new Google Sheet                                    ║
+║  2. Click Extensions → Apps Script                              ║
+║  3. Delete any existing code and paste this:                    ║
+║                                                                  ║
+║  function doPost(e) {                                            ║
+║    const sheet = SpreadsheetApp                                  ║
+║      .getActiveSpreadsheet().getActiveSheet();                   ║
+║    const data = JSON.parse(e.postData.contents);                 ║
+║    if (sheet.getLastRow() === 0) {                               ║
+║      sheet.appendRow(Object.keys(data));                         ║
+║    }                                                             ║
+║    sheet.appendRow(Object.values(data));                         ║
+║    return ContentService                                         ║
+║      .createTextOutput(JSON.stringify({ status: 'ok' }))        ║
+║      .setMimeType(ContentService.MimeType.JSON);                 ║
+║  }                                                               ║
+║                                                                  ║
+║  4. Click Deploy → New deployment                               ║
+║  5. Type: Web app                                                ║
+║  6. Execute as: Me                                               ║
+║  7. Who has access: Anyone                                       ║
+║  8. Click Deploy → copy the Web App URL                         ║
+║  9. Paste the URL into APPS_SCRIPT_URL at the top of this file  ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+-->
+</body>
+</html>
